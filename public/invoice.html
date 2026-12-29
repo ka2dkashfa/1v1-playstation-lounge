@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فاتورة حجز — 1v1 PlayStation Lounge</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div id="invShell" class="invoice-shell">
+    <div class="inv-actions no-print">
+      <a href="/" class="btn btn-outline btn-sm">العودة للموقع</a>
+      <button type="button" id="toggleThermalBtn" class="btn btn-outline btn-sm">وضع حراري 80mm / A4</button>
+      <button type="button" id="printInvBtn" class="btn btn-gold btn-sm">طباعة / PDF</button>
+      <a id="waBranchBtn" href="#" target="_blank" rel="noopener" class="btn btn-wa btn-sm">إرسال واتساب للفرع</a>
+      <a id="waCustBtn" href="#" target="_blank" rel="noopener" class="btn btn-wa btn-sm">إرسال واتساب للعميل</a>
+      <button type="button" id="copyInvBtn" class="btn btn-outline btn-sm">نسخ الفاتورة</button>
+      <button type="button" id="shareInvBtn" class="btn btn-outline btn-sm">مشاركة</button>
+    </div>
+
+    <div id="invContent" class="invoice-paper">
+      <p style="text-align:center;color:#555;padding:30px 0;">جاري تحميل الفاتورة…</p>
+    </div>
+  </div>
+  <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+  <script src="/js/invoice.js"></script>
+</body>
+</html>
