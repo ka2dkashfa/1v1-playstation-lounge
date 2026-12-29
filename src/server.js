@@ -15,6 +15,13 @@ const {
   hydrateBooking
 } = require("./db");
 const { calculateBooking, buildInvoiceText } = require("./pricing");
+const {
+  isTelegramConfigured,
+  sendTelegramMessage,
+  formatNewBookingAlert,
+  formatCancelAlert,
+  formatTournamentAlert
+} = require("./notify");
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -293,8 +300,11 @@ app.post("/api/bookings", (req, res) => {
 
     const baseUrl = getBaseUrl(req);
     const invoiceText = buildInvoiceText(booking, room, settings, baseUrl);
-    const waNumber = cleanPhone(settings.whatsapp_number) || "201000000000";
+    const waNumber = cleanPhone(settings.whatsapp_number) || "201211676789";
     const whatsappUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(invoiceText)}`;
+
+    // Fire-and-forget Telegram alert so booking response stays instant
+    sendTelegramMessage(formatNewBookingAlert(booking, room, baseUrl)).catch(() => {});
 
     res.status(201).json({
       booking,
@@ -318,7 +328,7 @@ app.get("/api/invoices/:code", (req, res) => {
   const settings = getSettingsMap();
   const baseUrl = getBaseUrl(req);
   const invoiceText = buildInvoiceText(booking, room, settings, baseUrl);
-  const waNumber = cleanPhone(settings.whatsapp_number) || "201000000000";
+  const waNumber = cleanPhone(settings.whatsapp_number) || "201211676789";
 
   res.json({
     booking,
@@ -372,6 +382,7 @@ app.post("/api/bookings/:code/cancel", (req, res) => {
     return res.status(400).json({ error: "لا يمكن إلغاء هذا الحجز في حالته الحالية" });
   }
   db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?").run(row.id);
+  sendTelegramMessage(formatCancelAlert(hydrateBooking(row))).catch(() => {});
   res.json({ ok: true, code: row.code, status: "cancelled" });
 });
 
@@ -391,6 +402,7 @@ app.post("/api/tournaments/:id/register", (req, res) => {
   if (count >= t.max_spots) return res.status(409).json({ error: "البطولة مكتملة العدد" });
 
   db.prepare("INSERT INTO tournament_registrations (tournament_id, player_name, phone, gamertag) VALUES (?, ?, ?, ?)").run(id, name, phone, gamertag);
+  sendTelegramMessage(formatTournamentAlert(t, name, phone, gamertag)).catch(() => {});
   res.status(201).json({ ok: true, spotsLeft: Math.max(0, t.max_spots - count - 1) });
 });
 
@@ -579,7 +591,27 @@ app.patch("/api/admin/rooms/:id", requireAdmin, (req, res) => {
 });
 
 app.get("/api/admin/settings", requireAdmin, (_req, res) => {
-  res.json({ settings: getSettingsMap(), rooms: getRooms(true), menu: getMenu(true) });
+  res.json({
+    settings: getSettingsMap(),
+    rooms: getRooms(true),
+    menu: getMenu(true),
+    telegramConfigured: isTelegramConfigured()
+  });
+});
+
+app.post("/api/admin/telegram/test", requireAdmin, async (req, res) => {
+  if (!isTelegramConfigured()) {
+    return res.status(400).json({
+      error: "أضف متغيرات TELEGRAM_BOT_TOKEN و TELEGRAM_CHAT_ID في إعدادات السيرفر (Render/Railway) أولاً"
+    });
+  }
+  const result = await sendTelegramMessage(
+    `✅ رسالة اختبار من لوحة إدارة 1v1 PlayStation Lounge!\nالتنبيهات التلقائية شغالة بنجاح.\n${getBaseUrl(req)}/admin.html`
+  );
+  if (!result.sent) {
+    return res.status(502).json({ error: `فشل إرسال الرسالة (${result.reason}) — تأكد من التوكن وChat ID` });
+  }
+  res.json({ ok: true });
 });
 
 app.patch("/api/admin/settings", requireAdmin, (req, res) => {

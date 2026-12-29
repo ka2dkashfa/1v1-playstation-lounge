@@ -63,6 +63,11 @@ async function loadAll() {
   state.rooms = settingsData.rooms;
   state.menu = settingsData.menu;
   state.settings = settingsData.settings;
+  const tgBadge = document.getElementById("tgStatusBadge");
+  if (tgBadge) {
+    tgBadge.className = settingsData.telegramConfigured ? "tag tag-ok" : "tag tag-warn";
+    tgBadge.textContent = settingsData.telegramConfigured ? "مفعّل وجاهز" : "بانتظار التوكن على السيرفر";
+  }
 
   const k = dash.kpis;
   document.getElementById("adminKpis").innerHTML = `
@@ -298,6 +303,19 @@ document.getElementById("saveSettingsBtn").addEventListener("click", async () =>
     toast("تم حفظ الإعدادات وتحديث الموقع فوراً");
     await loadAll();
   } catch (e) { toast(e.message); }
+});
+
+document.getElementById("testTelegramBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("testTelegramBtn");
+  btn.disabled = true;
+  try {
+    await api("/api/admin/telegram/test", { method: "POST" });
+    toast("تم إرسال رسالة الاختبار إلى تيليجرام بنجاح");
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    btn.disabled = false;
+  }
 });
 
 document.getElementById("openWalkinBtn").addEventListener("click", () => {

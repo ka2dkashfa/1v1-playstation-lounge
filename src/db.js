@@ -138,9 +138,9 @@ function initSchema() {
 function seedDefaults() {
   const defaultSettings = {
     brand_name: "1v1 PlayStation Lounge",
-    whatsapp_number: "201000000000",
-    instapay_handle: "1v1.lounge@instapay",
-    wallet_number: "01000000000",
+    whatsapp_number: "201211676789",
+    instapay_handle: "01211676789",
+    wallet_number: "01211676789",
     address: "أضف عنوان الفرع الحقيقي من لوحة التحكم",
     working_hours: "مفتوح 24 ساعة يومياً",
     morning_start_hour: "4",

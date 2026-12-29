@@ -115,6 +115,16 @@
       </div>
 
       <div id="tab-settings" class="admin-card" style="display:none;">
+        <div style="background:var(--bg-elevated);border:1px solid var(--border-gold);border-radius:12px;padding:16px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong>تنبيهات Telegram التلقائية</strong>
+              <span id="tgStatusBadge" class="tag tag-muted">غير مفعّل</span>
+            </div>
+            <p style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">أضف <code>TELEGRAM_BOT_TOKEN</code> و <code>TELEGRAM_CHAT_ID</code> في إعدادات السيرفر (Render/Railway) عشان يجيلك إشعار لحظي بكل حجز أو إلغاء.</p>
+          </div>
+          <button id="testTelegramBtn" class="btn btn-outline btn-sm" type="button">إرسال رسالة اختبار</button>
+        </div>
         <div id="settingsForm" class="form-grid"></div>
         <button id="saveSettingsBtn" class="btn btn-gold" style="margin-top:16px;" type="button">حفظ الإعدادات</button>
       </div>

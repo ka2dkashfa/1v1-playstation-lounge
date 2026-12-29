@@ -126,7 +126,26 @@ const payAr = {
     </div>
   `;
 
-  document.getElementById("printInvBtn").addEventListener("click", () => window.print());
+  document.getElementById("printInvBtn").addEventListener("click", () => {
+    try {
+      window.print();
+    } catch (_) {
+      toast("لو الطباعة مقفولة في المتصفح ده، اضغط «تحميل الفاتورة»");
+    }
+  });
+  document.getElementById("downloadInvBtn").addEventListener("click", () => {
+    const htmlDoc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فاتورة #${escapeHtml(b.code)} — 1v1</title><style>body{font-family:Segoe UI,Tahoma,Arial,sans-serif;background:#fff;color:#111;margin:0;padding:24px;line-height:1.6}.paper{max-width:700px;margin:0 auto;border:1px solid #e5e5e0;border-top:5px solid #d4af37;border-radius:12px;padding:24px}.inv-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #eceae3;padding-bottom:14px;margin-bottom:16px}.inv-brand{font-size:1.6rem;font-weight:900;direction:ltr}.inv-sub{font-size:.72rem;color:#666}.inv-meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;font-size:.88rem;margin-bottom:16px}.inv-meta-grid span{display:block;color:#666;font-size:.74rem}.inv-table{width:100%;border-collapse:collapse;font-size:.86rem}.inv-table th,.inv-table td{padding:9px 8px;border-bottom:1px solid #eceae3;text-align:right}.inv-totals{margin-top:14px;display:grid;gap:7px}.inv-totals .row{display:flex;justify-content:space-between}.inv-totals .grand{font-size:1.2rem;font-weight:900;border-top:2px solid #111;padding-top:8px}.inv-totals .rem{background:#fdf6de;border:1px solid #e4cb73;padding:9px 12px;border-radius:8px;font-weight:800}.btn-p{display:block;margin:16px auto 0;padding:10px 22px;background:#d4af37;border:none;border-radius:8px;font-weight:800;cursor:pointer}@media print{.btn-p{display:none}.paper{border:none;padding:0}}</style></head><body><div class="paper">${container.innerHTML}</div><button class="btn-p" onclick="window.print()">طباعة / حفظ PDF</button></body></html>`;
+    const blob = new Blob([htmlDoc], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `1v1-invoice-${b.code}.html`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast("تم تحميل الفاتورة بنجاح");
+  });
   document.getElementById("toggleThermalBtn").addEventListener("click", () => {
     document.getElementById("invShell").classList.toggle("thermal");
   });

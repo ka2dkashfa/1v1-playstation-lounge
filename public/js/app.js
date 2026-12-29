@@ -6,9 +6,9 @@ const HOURS = Array.from({ length: 24 }, (_, i) => i); // 0..23 full 24h!
 const state = {
   settings: {
     brand_name: "1v1 PlayStation Lounge",
-    whatsapp_number: "201000000000",
-    instapay_handle: "1v1.lounge@instapay",
-    wallet_number: "01000000000",
+    whatsapp_number: "201211676789",
+    instapay_handle: "01211676789",
+    wallet_number: "01211676789",
     morning_start_hour: "4",
     morning_end_hour: "16",
     deposit_percent: "25",
@@ -220,14 +220,14 @@ async function loadAvailability(dateIso) {
 
 function hydrateStaticSettings() {
   const s = state.settings;
-  const waNum = String(s.whatsapp_number || "201000000000").replace(/\D/g, "");
+  const waNum = String(s.whatsapp_number || "201211676789").replace(/\D/g, "");
   const waHref = `https://wa.me/${waNum}?text=${encodeURIComponent("أهلاً 1v1 PlayStation Lounge، عايز استفسر عن حجز روم PS5.")}`;
   ["heroWaBtn", "footerWaBtn", "floatWaBtn"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.href = waHref;
   });
   document.getElementById("footerWa").textContent = `WhatsApp: +${waNum}`;
-  document.getElementById("footerInsta").textContent = `InstaPay: ${s.instapay_handle || "—"}`;
+  document.getElementById("footerInsta").textContent = `InstaPay / Wallet: ${s.instapay_handle || "01211676789"}`;
   document.getElementById("footerAddress").textContent = s.address || "";
   document.getElementById("footerHours").textContent = s.working_hours || "مفتوح 24 ساعة يومياً";
 
@@ -423,12 +423,12 @@ function renderPayInfo() {
   const box = document.getElementById("payInfoBox");
   const refWrap = document.getElementById("refFieldWrap");
   if (state.payMethod === "instapay") {
-    const val = state.settings.instapay_handle || "1v1.lounge@instapay";
+    const val = state.settings.instapay_handle || "01211676789";
     box.innerHTML = `<span>حوّل مبلغ العربون على إنستا باي ثم اكتب رقم العملية:</span><div class="copy-row"><code>${escapeHtml(val)}</code><button type="button" class="btn btn-outline btn-sm" id="copyPayVal" style="padding:4px 10px;font-size:0.74rem;">نسخ</button></div>`;
     refWrap.style.display = "flex";
     document.getElementById("copyPayVal").onclick = () => copyText(val, `تم نسخ: ${val}`);
   } else if (state.payMethod === "wallet") {
-    const val = state.settings.wallet_number || "01000000000";
+    const val = state.settings.wallet_number || "01211676789";
     box.innerHTML = `<span>حوّل العربون على فودافون كاش / المحفظة ثم اكتب رقم المرجع:</span><div class="copy-row"><code>${escapeHtml(val)}</code><button type="button" class="btn btn-outline btn-sm" id="copyPayVal" style="padding:4px 10px;font-size:0.74rem;">نسخ</button></div>`;
     refWrap.style.display = "flex";
     document.getElementById("copyPayVal").onclick = () => copyText(val, `تم نسخ: ${val}`);
